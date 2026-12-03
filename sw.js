@@ -1,15 +1,20 @@
-// パパッとCook サービスワーカー: オフラインでもアプリを開けるようにする
-// 更新の反映は「次にアプリを開いたとき」。使用中の画面を途中で切り替えない（Phase 1.13）
-const CACHE = 'okazu-v62';
+// パパッとCook サービスワーカー: ネットワーク優先（オンラインでは常に最新を取得し、オフライン時だけ保存版を使う）
+// 2026-12-03 キャッシュ優先から移行（更新が端末に届かない問題の恒久対策。こい運予報 v22 と同じ構造）
+const CACHE = 'okazu-v63';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
-  // skipWaiting はしない: 開いている画面がある間は新しいワーカーを待機させ、
-  // アプリを閉じて次に開いたときに切り替える
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
-  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
+  if (e.request.method !== 'GET') return;
+  e.respondWith(
+    fetch(e.request).then(res => {
+      const copy = res.clone();
+      caches.open(CACHE).then(c => c.put(e.request, copy));
+      return res;
+    }).catch(() => caches.match(e.request))
+  );
 });
