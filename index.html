@@ -489,6 +489,9 @@ body.panelBeige #mascotBubble::after{ background:#FFF3D6; }
       </div>
       <label class="cookVoiceRow"><input type="checkbox" id="cookVoiceTgl" checked> 手順を自動で読み上げる</label>
       <button class="cookNavBtn" id="cookStopBtn" style="margin-top:8px;">⏹ 読み上げを止める</button>
+      <button class="cookNavBtn" id="cookPrepBtn" style="margin-top:8px; display:none;">🧂 味付け分量に戻る</button>
+      <button class="cookNavBtn" id="cookVoiceCmdBtn" style="margin-top:8px; display:none;">🎤 声で操作（「次」で進む）</button>
+      <div id="cookVoiceCmdNote" class="note" style="display:none; margin-top:6px;"></div>
       <div id="cookDoneBox"></div>
     </div>
     <div class="note">調理モードは、最初に「準備」の確認をしてから手順に入ります。時間が書かれた手順では、タイマーが終わると音と声でお知らせし、次の手順に進みます。対応機種では、調理モードの間は画面が消えにくくなります。</div>
@@ -4705,19 +4708,43 @@ function pickLine(arr){
   state.chara.last = s;
   return s;
 }
-function speakText(text){
+var ttsVoices = [];
+function refreshTtsVoices(){ try{ var v = speechSynthesis.getVoices(); if(v && v.length) ttsVoices = v; }catch(e){} }
+if("speechSynthesis" in window){ refreshTtsVoices(); try{ speechSynthesis.onvoiceschanged = refreshTtsVoices; }catch(e){} }
+function pickTtsVoice(lang){
+  if(!ttsVoices.length) refreshTtsVoices();
+  var vs = ttsVoices || [], i, v;
+  var prefs = (lang === "zh") ? ["Google 國語", "Google 普通话", "Mei-Jia", "Ting-Ting", "Sin-Ji"] : ["Google 日本語", "Kyoko", "O-Ren", "Haruka", "Ichiro"];
+  for(var p = 0; p < prefs.length; p++){ for(i = 0; i < vs.length; i++){ if(vs[i].name && vs[i].name.indexOf(prefs[p]) >= 0) return vs[i]; } }
+  var lp = (lang === "zh") ? "zh" : "ja";
+  for(i = 0; i < vs.length; i++){ v = vs[i]; if(v.lang && v.lang.toLowerCase().indexOf(lp) === 0) return v; }
+  for(i = 0; i < vs.length; i++){ v = vs[i]; if((v.lang && v.lang.toLowerCase().indexOf(lp) >= 0) || (v.name && /japan|japanese/i.test(v.name))) return v; }
+  return null;
+}
+var ttsSpeaking = false;
+var COOK_SPEAK_OPTS = { pitch: 1.0, rate: 0.97 };
+function speakText(text, opts){
   try{
     if(!("speechSynthesis" in window)) { toast("この環境では読み上げが使えません"); return; }
     stopCurAudio();
     speechSynthesis.cancel();
+    var zh = (window.PAPATTO_I18N && PAPATTO_I18N.getLang() === "zh");
     var u = new SpeechSynthesisUtterance(text);
-    u.lang = (window.PAPATTO_I18N && PAPATTO_I18N.getLang() === "zh") ? "zh-TW" : "ja-JP"; u.pitch = 1.3; u.rate = 1.02;
+    u.lang = zh ? "zh-TW" : "ja-JP";
+    var voice = pickTtsVoice(zh ? "zh" : "ja");
+    if(voice) u.voice = voice;
+    u.pitch = (opts && typeof opts.pitch === "number") ? opts.pitch : 1.3;
+    u.rate = (opts && typeof opts.rate === "number") ? opts.rate : 1.02;
+    ttsSpeaking = true;
+    cookVoiceOnNarrationStart();
+    var done = function(){ if(ttsSpeaking){ ttsSpeaking = false; cookVoiceOnNarrationEnd(); } };
+    u.onend = done; u.onerror = done;
     speechSynthesis.speak(u);
-  }catch(e){ toast("読み上げできませんでした"); }
+  }catch(e){ ttsSpeaking = false; toast("読み上げできませんでした"); }
 }
 var curAudio = null;
 function stopCurAudio(){ try{ if(curAudio){ curAudio.pause(); curAudio = null; } }catch(e){} }
-function stopNarration(){ stopCurAudio(); try{ speechSynthesis.cancel(); }catch(e){} }
+function stopNarration(){ stopCurAudio(); try{ speechSynthesis.cancel(); }catch(e){} if(ttsSpeaking){ ttsSpeaking = false; cookVoiceOnNarrationEnd(); } }
 var hadGesture = false;
 document.addEventListener("pointerdown", function(){ hadGesture = true; }, true);
 function playVoice(file, onfail, onend){
@@ -4732,9 +4759,10 @@ function playVoice(file, onfail, onend){
     var a = new Audio(src);
     curAudio = a;
     var failed = false;
-    function fail(){ if(failed) return; failed = true; if(curAudio === a) curAudio = null; if(onfail) onfail(); }
+    function fail(){ if(failed) return; failed = true; if(curAudio === a) curAudio = null; cookVoiceOnNarrationEnd(); if(onfail) onfail(); }
     a.onerror = fail;
-    if(onend) a.onended = function(){ if(curAudio === a) curAudio = null; onend(); };
+    a.onended = function(){ if(curAudio === a) curAudio = null; cookVoiceOnNarrationEnd(); if(onend) onend(); };
+    cookVoiceOnNarrationStart();
     var p = a.play();
     if(p && p.catch) p.catch(fail);
   }catch(e){ if(onfail) onfail(); }
@@ -6121,6 +6149,7 @@ function openCook(r){
   cookStopTimer();
   stopNarration();
   cookState = { r: r, idx: 0, phase: "prep", left: 0, running: false, timerId: null };
+  var vcb0 = document.getElementById("cookVoiceCmdBtn"); if(vcb0) vcb0.style.display = cookVoiceCmdSupported() ? "" : "none";
   showView("cook", true);
   cookWakeOn();
   renderCookPrep();
@@ -6171,6 +6200,7 @@ function renderCookPrep(){
   document.getElementById("cookStepBox").innerHTML = h;
   document.getElementById("cookTimerBox").innerHTML = '<div class="cookNoTime">準備ができたら、下の「調理スタート」を押してください。「読み上げ」を押すと、準備の内容を声で案内します。</div>';
   document.getElementById("cookPrev").disabled = true;
+  var pb0 = document.getElementById("cookPrepBtn"); if(pb0) pb0.style.display = "none";
   var nx = document.getElementById("cookNext"); nx.disabled = true; nx.textContent = "次へ ▶";
   var db = document.getElementById("cookDoneBox");
   db.innerHTML = '<button class="bigbtn" id="cookStartBtn" style="margin-top:14px;">▶ 調理スタート</button>';
@@ -6186,7 +6216,7 @@ function cookSpeakPrep(manual){
   if(d.awase) t += "合わせ調味料は、先に混ぜておくと慌てません。";
   if(d.prep.length) t += "下処理は、" + d.prep.join(" ");
   t += "準備ができたら、調理スタートを押してください。";
-  speakText(t);
+  speakText(t, COOK_SPEAK_OPTS);
 }
 function stepPoint(st){
   if(/水溶き片栗粉|とろみをつけ/.test(st)) return "ダマにならないよう、少しずつ加えて手早く混ぜてください。";
@@ -6219,7 +6249,7 @@ function cookSpeakStep(manual){
   var t = parseStepTime(s);
   var post = t ? "目安は約" + fmtDur(t) + "です。" : "";
   var pt = stepPoint(s);
-  speakText(pre + "手順" + (i + 1) + "。" + s + heatTxt + post + (pt ? "ポイント。" + pt : ""));
+  speakText(pre + "手順" + (i + 1) + "。" + s + heatTxt + post + (pt ? "ポイント。" + pt : ""), COOK_SPEAK_OPTS);
 }
 function renderCookStep(speak){
   if(!cookState) return;
@@ -6247,6 +6277,7 @@ function renderCookStep(speak){
     tb.innerHTML = '<div class="cookNoTime">この手順に時間の目安はありません。終わったら「' + (last ? "完成" : "次へ") + '」を押してください。</div>';
   }
   document.getElementById("cookPrev").disabled = false;
+  var pb1 = document.getElementById("cookPrepBtn"); if(pb1) pb1.style.display = "";
   var nxb = document.getElementById("cookNext"); nxb.disabled = false; nxb.textContent = last ? "完成 🎉" : "次へ ▶";
   var db = document.getElementById("cookDoneBox");
   if(last){
@@ -6308,9 +6339,9 @@ function cookTimeUp(){
   cookBeep();
   var r = cookState.r, last = cookState.idx === r.steps.length - 1;
   if(last){
-    speakText("時間です。これで完成です。お疲れさまでした。");
+    speakText("時間です。これで完成です。お疲れさまでした。", COOK_SPEAK_OPTS);
   } else {
-    speakText("時間です。次の手順に進みます。");
+    speakText("時間です。次の手順に進みます。", COOK_SPEAK_OPTS);
     setTimeout(function(){
       if(!cookState || currentView !== "cook") return;
       cookState.idx++;
@@ -6322,7 +6353,94 @@ function cookExit(){
   cookStopTimer();
   stopNarration();
   cookWakeOff();
+  cookVC.wantOn = false; cookVCStop(); cookVCBtnPaint(); cookVCNote("");
   cookState = null;
+}
+
+/* ===== 調理モードの声操作（「次」で進む） ===== */
+var cookVC = { rec: null, wantOn: false, running: false, suspended: false };
+function cookVoiceCmdSupported(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+function cookVCNote(msg){
+  var n = document.getElementById("cookVoiceCmdNote");
+  if(!n) return;
+  if(msg){ n.style.display = ""; n.textContent = msg; } else { n.style.display = "none"; n.textContent = ""; }
+}
+function cookVCBtnPaint(){
+  var b = document.getElementById("cookVoiceCmdBtn");
+  if(b) b.textContent = cookVC.wantOn ? "🎤 声で操作：ON（押すとOFF）" : "🎤 声で操作（「次」で進む）";
+}
+function cookGoNext(){
+  if(!cookState) return;
+  if(cookState.phase === "prep"){ cookState.phase = "steps"; cookState.idx = 0; renderCookStep(true); return; }
+  cookStopTimer();
+  if(cookState.idx < cookState.r.steps.length - 1){ cookState.idx++; renderCookStep(true); }
+  else { finishCookOnly(); }
+}
+function cookGoPrev(){
+  if(!cookState) return;
+  cookStopTimer();
+  if(cookState.phase === "steps" && cookState.idx === 0){ cookState.phase = "prep"; renderCookPrep(); }
+  else if(cookState.idx > 0){ cookState.idx--; renderCookStep(true); }
+}
+function cookVCStart(){
+  if(!cookVC.wantOn || cookVC.running || !cookState || currentView !== "cook") return;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR) return;
+  try{
+    var rec = new SR();
+    cookVC.rec = rec;
+    rec.continuous = true;
+    rec.interimResults = false;
+    rec.lang = (window.PAPATTO_I18N && PAPATTO_I18N.getLang() === "zh") ? "zh-TW" : "ja-JP";
+    rec.onresult = function(ev){
+      for(var i = ev.resultIndex; i < ev.results.length; i++){
+        if(!ev.results[i].isFinal) continue;
+        var text = "";
+        try{ text = ev.results[i][0].transcript || ""; }catch(e){}
+        if(!text) continue;
+        if(/次|つぎ|ネクスト|next|下一步/i.test(text)){ cookGoNext(); }
+        else if(/前|もどる|戻る|まえ|上一步/.test(text)){ cookGoPrev(); }
+      }
+    };
+    rec.onend = function(){
+      cookVC.running = false;
+      if(cookVC.wantOn && cookState && currentView === "cook" && !ttsSpeaking){
+        setTimeout(function(){ cookVCStart(); }, 350);
+      }
+    };
+    rec.onerror = function(ev){
+      cookVC.running = false;
+      if(ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")){
+        cookVC.wantOn = false; cookVCBtnPaint();
+        cookVCNote("マイクの許可が必要です。ブラウザの許可を確認してください。声で操作をOFFにしました。");
+      }
+    };
+    cookVC.running = true;
+    rec.start();
+  }catch(e){ cookVC.running = false; }
+}
+function cookVCStop(){
+  if(cookVC.rec){ try{ cookVC.rec.onend = null; cookVC.rec.onerror = null; cookVC.rec.stop(); }catch(e){} cookVC.rec = null; }
+  cookVC.running = false; cookVC.suspended = false;
+}
+function cookVoiceCmdToggle(){
+  if(!cookVoiceCmdSupported()){ cookVCNote("この環境では声の操作が使えません"); return; }
+  cookVC.wantOn = !cookVC.wantOn;
+  cookVCBtnPaint();
+  if(cookVC.wantOn){ cookVCNote("声で操作ON。「次」と言うと次の手順に進みます（マイクの許可が必要です）"); cookVCStart(); }
+  else { cookVCStop(); cookVCNote(""); }
+}
+function cookVoiceOnNarrationStart(){
+  if(cookVC.wantOn && cookVC.running){
+    cookVC.suspended = true;
+    if(cookVC.rec){ try{ cookVC.rec.stop(); }catch(e){} }
+  }
+}
+function cookVoiceOnNarrationEnd(){
+  if(cookVC.suspended){
+    cookVC.suspended = false;
+    setTimeout(function(){ cookVCStart(); }, 250);
+  }
 }
 
 /* ===== アレンジレパートリー（軽量版） ===== */
@@ -7002,6 +7120,10 @@ function boot(){
   document.getElementById("shopBack").onclick = function(){ goBack(); };
   document.getElementById("wazaBtn").onclick = function(){ renderWaza(); showView("waza", true); };
   document.getElementById("cookBack").onclick = function(){ cookExit(); goBack(); };
+  var pbBtn = document.getElementById("cookPrepBtn");
+  if(pbBtn) pbBtn.onclick = function(){ if(!cookState) return; cookStopTimer(); cookState.phase = "prep"; renderCookPrep(); };
+  var vcBtn = document.getElementById("cookVoiceCmdBtn");
+  if(vcBtn) vcBtn.onclick = function(){ cookVoiceCmdToggle(); };
   document.getElementById("cookPrev").onclick = function(){ if(!cookState) return; cookStopTimer(); if(cookState.phase === "steps" && cookState.idx === 0){ cookState.phase = "prep"; renderCookPrep(); } else if(cookState.idx > 0){ cookState.idx--; renderCookStep(true); } };
   document.getElementById("cookNext").onclick = function(){ if(!cookState || cookState.phase === "prep") return; cookStopTimer(); if(cookState.idx < cookState.r.steps.length - 1){ cookState.idx++; renderCookStep(true); } else { finishCookOnly(); } };
   document.getElementById("cookSpeak").onclick = function(){ cookSpeakStep(true); };
@@ -7177,6 +7299,7 @@ var ZH = {
   "← もどる":"← 返回","レシピ結果":"食譜結果","レシピ詳細":"食譜詳情",
   "👩‍🍳 調理モード":"👩‍🍳 烹飪模式","◀ 前へ":"◀ 上一步","🔊 読み上げ":"🔊 朗讀",
   "次へ ▶":"下一步 ▶","手順を自動で読み上げる":"自動朗讀步驟","⏹ 読み上げを止める":"⏹ 停止朗讀",
+  "🧂 味付け分量に戻る":"🧂 回到調味料份量","🎤 声で操作（「次」で進む）":"🎤 語音操作（說「下一步」前進）","🎤 声で操作：ON（押すとOFF）":"🎤 語音操作：ON（按下關閉）",
   "調理モードは、最初に「準備」の確認をしてから手順に入ります。時間が書かれた手順では、タイマーが終わると音と声でお知らせし、次の手順に進みます。対応機種では、調理モードの間は画面が消えにくくなります。":"烹飪模式會先確認「準備」，再進入步驟。步驟中有標示時間時，計時結束會以聲音和語音通知，並進入下一步驟。在支援的裝置上，烹飪模式期間螢幕較不容易熄滅。",
   "🛒 買い物チェック":"🛒 購物清單",
   "買えたものからタップすると、下に移動して残りが分かります。全部買えたら、冷蔵庫への登録もここからできます。":"買到的項目點一下會移到下方，方便確認剩餘數量。全部買齊後，也可以從這裡登記到冰箱。",
