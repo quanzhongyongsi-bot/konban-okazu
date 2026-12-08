@@ -47,6 +47,7 @@ header{
   background:linear-gradient(135deg,#FFF3DF,#FFE7C4);
   border-bottom:1px solid var(--line);
   padding:14px 16px 10px;
+  padding-top:calc(14px + env(safe-area-inset-top));
 }
 header .ttl{font-size:24px; font-weight:800; letter-spacing:.02em;}
 header .ttl .em{color:var(--acc);}
@@ -117,6 +118,21 @@ h2.sec:first-child{margin-top:2px;}
 .ramenItem .rn{font-size:16px; font-weight:800;}
 .ramenItem .rm{font-size:13px; color:var(--sub); margin-left:auto; white-space:nowrap;}
 .backbar{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+#view-cook{padding-top:env(safe-area-inset-top); padding-bottom:96px;}
+#view-cook .backbar{padding-top:env(safe-area-inset-top);}
+.cookBackBar{
+  position:fixed; left:50%; transform:translateX(-50%);
+  width:100%; max-width:640px; box-sizing:border-box;
+  bottom:calc(92px + env(safe-area-inset-bottom));
+  padding:0 14px; z-index:25; pointer-events:none;
+}
+.cookBackBig{
+  pointer-events:auto; display:block; width:100%; padding:16px;
+  font-size:19px; font-weight:800; color:var(--acc); background:#fff;
+  border:2px solid var(--acc); border-radius:14px; cursor:pointer; font-family:inherit;
+  box-shadow:0 5px 16px rgba(140,85,30,.30);
+}
+.cookBackBig:active{transform:scale(.99);}
 .backbtn{
   font-size:16px; font-weight:700; background:#fff; border:1.5px solid var(--line);
   border-radius:10px; padding:7px 14px; cursor:pointer; font-family:inherit; color:var(--ink);
@@ -495,6 +511,7 @@ body.panelBeige #mascotBubble::after{ background:#FFF3D6; }
       <div id="cookDoneBox"></div>
     </div>
     <div class="note">調理モードは、最初に「準備」の確認をしてから手順に入ります。時間が書かれた手順では、タイマーが終わると音と声でお知らせし、次の手順に進みます。対応機種では、調理モードの間は画面が消えにくくなります。</div>
+    <div class="cookBackBar"><button class="cookBackBig" id="cookBackBottom">← もどる</button></div>
   </section>
 
   <!-- 買い物チェック -->
@@ -4728,6 +4745,7 @@ function speakText(text, opts){
     if(!("speechSynthesis" in window)) { toast("この環境では読み上げが使えません"); return; }
     stopCurAudio();
     speechSynthesis.cancel();
+    refreshTtsVoices();
     var zh = (window.PAPATTO_I18N && PAPATTO_I18N.getLang() === "zh");
     var u = new SpeechSynthesisUtterance(text);
     u.lang = zh ? "zh-TW" : "ja-JP";
@@ -4746,7 +4764,7 @@ var curAudio = null;
 function stopCurAudio(){ try{ if(curAudio){ curAudio.pause(); curAudio = null; } }catch(e){} }
 function stopNarration(){ stopCurAudio(); try{ speechSynthesis.cancel(); }catch(e){} if(ttsSpeaking){ ttsSpeaking = false; cookVoiceOnNarrationEnd(); } }
 var hadGesture = false;
-document.addEventListener("pointerdown", function(){ hadGesture = true; }, true);
+document.addEventListener("pointerdown", function(){ hadGesture = true; refreshTtsVoices(); }, true);
 function playVoice(file, onfail, onend){
   // 繁體中文のときは voice/zh/ の同名ファイルを優先する（無い場合は従来どおり onfail → 端末読み上げへ）
   if(file && file.indexOf("voice/") === 0 && window.PAPATTO_I18N && PAPATTO_I18N.getLang() === "zh"){
@@ -6148,13 +6166,14 @@ function cookStopTimer(){
 function openCook(r){
   cookStopTimer();
   stopNarration();
+  refreshTtsVoices();
   cookState = { r: r, idx: 0, phase: "prep", left: 0, running: false, timerId: null };
   var vcb0 = document.getElementById("cookVoiceCmdBtn"); if(vcb0) vcb0.style.display = cookVoiceCmdSupported() ? "" : "none";
   showView("cook", true);
   cookWakeOn();
   renderCookPrep();
   var startFile = Math.random() < 0.5 ? "voice/voice_greet_cook.mp3" : "voice/voice_hoppy_start.mp3";
-  playVoice(startFile, function(){ speakText("一緒に作りましょう。まず準備から始めます。"); });
+  playVoice(startFile, function(){ speakText("一緒に作りましょう。まず準備から始めます。", COOK_SPEAK_OPTS); });
 }
 var SEASONING_SET = {"醤油":1,"しょうゆ":1,"砂糖":1,"塩":1,"こしょう":1,"胡椒":1,"酒":1,"みりん":1,"味噌":1,"酢":1,"ポン酢":1,"ケチャップ":1,"中濃ソース":1,"ウスターソース":1,"ソース":1,"マヨネーズ":1,"ごま油":1,"サラダ油":1,"オリーブオイル":1,"バター":1,"だしの素":1,"鶏ガらスープの素":1,"鶏がらスープの素":1,"コンソメ":1,"片栗粉":1,"小麦粉":1,"カレー粉":1,"豆板醤":1,"甜麺醤":1,"オイスターソース":1,"ナンプラー":1,"レモン汁":1,"白ごま":1,"すりごま":1,"粉チーズ":1,"はちみつ":1,"めんつゆ":1,"焼肉のタレ":1};
 function cookPrepData(r){
@@ -7120,6 +7139,8 @@ function boot(){
   document.getElementById("shopBack").onclick = function(){ goBack(); };
   document.getElementById("wazaBtn").onclick = function(){ renderWaza(); showView("waza", true); };
   document.getElementById("cookBack").onclick = function(){ cookExit(); goBack(); };
+  var cbb = document.getElementById("cookBackBottom");
+  if(cbb) cbb.onclick = function(){ cookExit(); goBack(); };
   var pbBtn = document.getElementById("cookPrepBtn");
   if(pbBtn) pbBtn.onclick = function(){ if(!cookState) return; cookStopTimer(); cookState.phase = "prep"; renderCookPrep(); };
   var vcBtn = document.getElementById("cookVoiceCmdBtn");
