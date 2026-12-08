@@ -257,6 +257,27 @@ nav.tabbar button.on{color:var(--acc);}
 .taskrow .tl{font-size:16.5px; font-weight:700; overflow-wrap:anywhere;}
 .taskrow.done .tl{color:var(--sub); text-decoration:line-through;}
 .taskrow .ts{font-size:13px; color:var(--sub); font-weight:600; overflow-wrap:anywhere;}
+/* 今日のタスクボタン: 色とりどり＆可愛く豪華に（ボタンごとに色分け） */
+.cornerBtn.taskBtn{position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:16px 6px 13px; border-radius:22px; border:2.5px solid #fff; text-align:center;}
+.cornerBtn.taskBtn::before{content:""; position:absolute; left:0; right:0; top:0; height:52%; background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0)); pointer-events:none;}
+.cornerBtn.taskBtn::after{content:"✨"; position:absolute; top:6px; right:9px; font-size:14px; opacity:.85; pointer-events:none;}
+.cornerBtn.taskBtn .tbIcon{display:block; font-size:37px; line-height:1.15; filter:drop-shadow(0 3px 4px rgba(90,40,0,.25));}
+.cornerBtn.taskBtn .tbLabel{display:block; font-size:16.5px; font-weight:800; line-height:1.3; overflow-wrap:anywhere;}
+.cornerBtn.taskBtn .cs{display:block; font-size:12.5px; font-weight:700; margin-top:3px; min-height:17px;}
+.cornerBtn.taskBtn[data-task="menu"]{background:linear-gradient(150deg,#FFE0F0,#FF9EC7); color:#7E1F4E; box-shadow:0 6px 16px rgba(240,107,168,.45);}
+.cornerBtn.taskBtn[data-task="menu"] .cs{color:#A03A68;}
+.cornerBtn.taskBtn[data-task="shop"]{background:linear-gradient(150deg,#FFEEC9,#FFB35C); color:#7A4A08; box-shadow:0 6px 16px rgba(245,158,44,.45);}
+.cornerBtn.taskBtn[data-task="shop"] .cs{color:#9A6716;}
+.cornerBtn.taskBtn[data-task="cook"]{background:linear-gradient(150deg,#DFF9E2,#79D98F); color:#14532A; box-shadow:0 6px 16px rgba(62,155,79,.40);}
+.cornerBtn.taskBtn[data-task="cook"] .cs{color:#2E7D46;}
+.cornerBtn.taskBtn[data-task="meal"]{background:linear-gradient(150deg,#DDF0FF,#82BDF2); color:#173F63; box-shadow:0 6px 16px rgba(66,135,205,.40);}
+.cornerBtn.taskBtn[data-task="meal"] .cs{color:#2F6395;}
+.cornerBtn.taskBtn:active{transform:scale(.97);}
+.cornerBtn.taskBtn.done{background:linear-gradient(150deg,#FFF6CF,#FFD964); color:#6E5410; border-color:#FFE98A; box-shadow:0 6px 18px rgba(230,180,60,.55);}
+.cornerBtn.taskBtn.done .cs{color:#8A6D1F;}
+.cornerBtn.taskBtn.done::after{content:"✓"; top:6px; right:6px; width:24px; height:24px; border-radius:50%; background:#2F8F5B; color:#fff; font-size:15px; font-weight:900; display:flex; align-items:center; justify-content:center; opacity:1; box-shadow:0 2px 6px rgba(47,143,91,.5);}
+.cornerBtn.taskBtn.done .tbIcon{filter:drop-shadow(0 3px 6px rgba(230,180,60,.65));}
+#taskProg{display:inline-block; background:linear-gradient(135deg,#FF9EC7,#F06BA8); color:#fff; border-radius:999px; padding:2px 13px; font-size:15px; font-weight:800; box-shadow:0 3px 8px rgba(240,107,168,.40); text-shadow:0 1px 2px rgba(150,40,90,.35);}
 #view-tasks{padding-top:env(safe-area-inset-top); padding-bottom:96px;}
 .shoprow{display:flex; align-items:center; gap:11px; padding:13px 4px; border-bottom:1px solid var(--line); cursor:pointer;}
 .shoprow .box{width:32px; height:32px; border-radius:10px; border:2px solid #E8CBA3; display:flex; align-items:center; justify-content:center; font-size:19px; color:#fff; flex:none;}
@@ -449,7 +470,16 @@ body.panelBeige #mascotBubble::after{ background:#FFF3D6; }
       <button class="cornerBtn" id="faqBtn">❓ 質問コーナー<span class="cs">使い方と、よくある質問</span></button>
     </div>
 
-    <button class="bigbtn" id="taskOpenBtn">✅ 今日のタスク<span id="taskProg"></span></button>
+    <h2 class="sec">✅ 今日のタスク<span id="taskProg"></span></h2>
+    <div class="cornerRow">
+      <button class="cornerBtn taskBtn" data-task="menu"><span class="tbIcon">🍽</span><span class="tbLabel">今日の献立を決める</span><span class="cs" data-tsub="menu"></span></button>
+      <button class="cornerBtn taskBtn" data-task="shop"><span class="tbIcon">🛒</span><span class="tbLabel">買い物をする</span><span class="cs" data-tsub="shop"></span></button>
+    </div>
+    <div class="cornerRow" style="margin-top:10px;">
+      <button class="cornerBtn taskBtn" data-task="cook"><span class="tbIcon">🍳</span><span class="tbLabel">料理を作る</span><span class="cs" data-tsub="cook"></span></button>
+      <button class="cornerBtn taskBtn" data-task="meal"><span class="tbIcon">📝</span><span class="tbLabel">食事を記録する</span><span class="cs" data-tsub="meal"></span></button>
+    </div>
+    <div class="note">ボタンをタップすると、それぞれの画面が開きます。開いた画面で左右にスライドすると、ホームに戻ります。</div>
 
     <h2 class="sec">🍳 作りたい料理</h2>
     <div class="card">
@@ -645,7 +675,7 @@ body.panelBeige #mascotBubble::after{ background:#FFF3D6; }
     <div id="savedList"></div>
     <h2 class="sec">🍳 作った履歴</h2>
     <div id="historyList"></div>
-    <h2 class="sec">📝 食事の記録</h2>
+    <h2 class="sec" id="mealSec">📝 食事の記録</h2>
     <div class="card">
       <div id="recordDate" style="font-weight:800; font-size:17px; margin-bottom:6px;"></div>
       <div id="mealList"></div>
@@ -4454,6 +4484,51 @@ function goBack(){
   showView(prev, false);
 }
 
+/* ===== 左右スワイプでホームへ戻る =====
+   開いた画面で左右どちらかへスライドするとホームに戻る（上下スクロールは通常どおり）。
+   除外: ホーム自身／調理モード（操作と競合）／小話リーダー（横スワイプでページめくり）。
+   横スクロール要素・スライダーの上から始めたスワイプも無効にする。 */
+var SWIPE_HOME_EXCLUDE = { home:1, cook:1, reader:1 };
+var swipeStartInfo = null;
+function swipeStartsOnHScroller(el){
+  var n = el;
+  while(n && n !== document.body){
+    if(n.nodeType === 1){
+      var tag = n.tagName;
+      if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+      try{
+        var cs = window.getComputedStyle(n);
+        if(cs && (cs.overflowX === "auto" || cs.overflowX === "scroll") && n.scrollWidth > n.clientWidth + 4) return true;
+      }catch(e){}
+    }
+    n = n.parentNode;
+  }
+  return false;
+}
+function swipeGoHome(){
+  viewStack = [];
+  renderTasks();
+  showView("home", false);
+}
+document.addEventListener("touchstart", function(e){
+  if(!e.touches || e.touches.length !== 1){ swipeStartInfo = null; return; }
+  var t = e.touches[0];
+  swipeStartInfo = { x: t.clientX, y: t.clientY, view: currentView, el: e.target };
+}, { passive: true });
+document.addEventListener("touchend", function(e){
+  var st = swipeStartInfo; swipeStartInfo = null;
+  if(!st) return;
+  if(st.view !== currentView) return;
+  if(SWIPE_HOME_EXCLUDE[currentView]) return;
+  if(!e.changedTouches || !e.changedTouches.length) return;
+  var t = e.changedTouches[0];
+  var dx = t.clientX - st.x, dy = t.clientY - st.y;
+  if(Math.abs(dx) < 70) return;                    /* しきい値未満はスワイプとみなさない */
+  if(Math.abs(dy) > Math.abs(dx) * 0.6) return;    /* 縦方向が勝つ動きは通常スクロール */
+  if(swipeStartsOnHScroller(st.el)) return;
+  swipeGoHome();
+}, { passive: true });
+
 /* ===== チップ描画 ===== */
 function chipGroupsAll(){
   var groups = CHIP_GROUPS.slice();
@@ -4899,6 +4974,7 @@ function renderTasks(){
   var tk = dateKey(new Date());
   var prog = document.getElementById("taskProg");
   if(prog) prog.textContent = "（" + tasks.filter(function(t){ return t.done; }).length + "/" + tasks.length + "）";
+  renderTaskButtons(tasks);
   var html = tasks.map(function(t){
     return '<div class="taskrow' + (t.done ? " done" : "") + '" data-k="' + t.key + '">' +
       '<span class="box">' + (t.done ? "✓" : "") + '</span>' +
@@ -4922,9 +4998,42 @@ function renderTasks(){
     };
   });
 }
+/* ホームのタスクボタン（4項目を個別ボタン化） */
+function renderTaskButtons(tasks){
+  tasks = tasks || todayTasks();
+  document.querySelectorAll(".taskBtn").forEach(function(b){
+    var k = b.getAttribute("data-task");
+    var t = null;
+    tasks.forEach(function(x){ if(x.key === k) t = x; });
+    if(!t) return;
+    b.classList.toggle("done", !!t.done);
+    var sub = b.querySelector("[data-tsub]");
+    if(sub) sub.textContent = t.done ? "✓ 完了" : (t.auto ? "自動 ✓" : t.sub);
+  });
+}
+function openTask(key){
+  if(key === "menu"){
+    /* 献立はレシピ一覧→詳細の「🍽 今日の献立にする」で決める */
+    doSearch();
+  } else if(key === "shop"){
+    renderShop();
+    showView("shop", true);
+  } else if(key === "cook"){
+    renderSaved(); renderRecord();
+    showView("saved", true);
+  } else if(key === "meal"){
+    renderSaved(); renderRecord();
+    showView("saved", true);
+    setTimeout(function(){
+      var el = document.getElementById("mealSec");
+      if(el && el.scrollIntoView) el.scrollIntoView();
+    }, 80);
+  }
+}
 function setMenu(r){
   state.menu = { d: dateKey(new Date()), n: r.n };
   saveState();
+  renderTasks();
   toast("今日の献立を「" + r.n + "」にしました");
 }
 function openShopList(r, miss){
@@ -7168,7 +7277,9 @@ function boot(){
   });
   document.getElementById("resultBack").onclick = function(){ goBack(); };
   document.getElementById("shopBack").onclick = function(){ goBack(); };
-  document.getElementById("taskOpenBtn").onclick = function(){ renderTasks(); showView("tasks", true); };
+  document.querySelectorAll(".taskBtn").forEach(function(b){
+    b.onclick = function(){ openTask(b.getAttribute("data-task")); };
+  });
   document.getElementById("tasksBack").onclick = function(){ goBack(); };
   var tbb = document.getElementById("tasksBackBottom");
   if(tbb) tbb.onclick = function(){ goBack(); };
@@ -7464,6 +7575,8 @@ var ZH = {
   "今日の記録がまだありません。食べた物を記録すると、ここに栄養バランスの目安が出ます。":"今天尚無記錄。記錄吃的食物後，這裡會顯示營養均衡參考。",
   /* タスク */
   "今日の献立を決める":"決定今日的菜單","買い物をする":"去購物","料理を作る":"做料理","食事を記録する":"記錄飲食",
+  "🍽 今日の献立を決める":"🍽 決定今日的菜單","🛒 買い物をする":"🛒 去購物","🍳 料理を作る":"🍳 做料理","📝 食事を記録する":"📝 記錄飲食",
+  "✓ 完了":"✓ 完成","ボタンをタップすると、それぞれの画面が開きます。開いた画面で左右にスライドすると、ホームに戻ります。":"點按按鈕會開啟各自的畫面。在開啟的畫面中左右滑動，即可回到首頁。",
   "作った料理があります":"已有做過的料理","レシピ詳細で決められます":"可在食譜詳情中決定",
   "買い物がない日はタップで完了にできます":"沒有購物時，點一下即可完成","記録済み":"已記錄",
   "作ったらレシピ詳細の「作った」を押してください":"做好後請在食譜詳情按「做過了」",
