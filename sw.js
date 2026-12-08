@@ -1,6 +1,6 @@
 // パパッとCook サービスワーカー: ネットワーク優先（オンラインでは常に最新を取得し、オフライン時だけ保存版を使う）
 // 2026-12-03 キャッシュ優先から移行（更新が端末に届かない問題の恒久対策。こい運予報 v22 と同じ構造）
-const CACHE = 'okazu-v74';
+const CACHE = 'okazu-v75';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
