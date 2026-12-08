@@ -253,9 +253,11 @@ nav.tabbar button.on{color:var(--acc);}
 .taskrow:last-child{border-bottom:none;}
 .taskrow .box{width:30px; height:30px; border-radius:9px; border:2px solid #E8CBA3; display:flex; align-items:center; justify-content:center; font-size:18px; color:#fff; flex:none;}
 .taskrow.done .box{background:#2F8F5B; border-color:#2F8F5B;}
-.taskrow .tl{flex:1; font-size:16.5px; font-weight:700;}
+.taskrow .ttx{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;}
+.taskrow .tl{font-size:16.5px; font-weight:700; overflow-wrap:anywhere;}
 .taskrow.done .tl{color:var(--sub); text-decoration:line-through;}
-.taskrow .ts{font-size:13px; color:var(--sub); font-weight:600;}
+.taskrow .ts{font-size:13px; color:var(--sub); font-weight:600; overflow-wrap:anywhere;}
+#view-tasks{padding-top:env(safe-area-inset-top); padding-bottom:96px;}
 .shoprow{display:flex; align-items:center; gap:11px; padding:13px 4px; border-bottom:1px solid var(--line); cursor:pointer;}
 .shoprow .box{width:32px; height:32px; border-radius:10px; border:2px solid #E8CBA3; display:flex; align-items:center; justify-content:center; font-size:19px; color:#fff; flex:none;}
 .shoprow.got .box{background:#2F8F5B; border-color:#2F8F5B;}
@@ -302,6 +304,7 @@ nav.tabbar button.on{color:var(--acc);}
 .cookNoTime{margin-top:14px;font-size:14.5px;color:#8a6a45;background:#fdf3e3;border-radius:10px;padding:10px 12px;}
 .cookNav{display:flex;gap:8px;margin-top:16px;}
 .cookNavBtn{flex:1;padding:14px 6px;font-size:17px;font-weight:800;border-radius:12px;border:1.5px solid #e0b98a;background:#fff;color:#7a4a12;}
+#cookVoiceCmdBtn.listening{background:#FFE1A8; border-color:var(--acc); color:#7a4a12;}
 .cookNavBtn.main{background:#e4572e;border-color:#e4572e;color:#fff;}
 .cookNavBtn:disabled{opacity:.4;}
 .cookVoiceRow{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:15px;font-weight:700;}
@@ -446,8 +449,7 @@ body.panelBeige #mascotBubble::after{ background:#FFF3D6; }
       <button class="cornerBtn" id="faqBtn">❓ 質問コーナー<span class="cs">使い方と、よくある質問</span></button>
     </div>
 
-    <h2 class="sec">✅ 今日のタスク</h2>
-    <div class="card" id="taskCard"></div>
+    <button class="bigbtn" id="taskOpenBtn">✅ 今日のタスク<span id="taskProg"></span></button>
 
     <h2 class="sec">🍳 作りたい料理</h2>
     <div class="card">
@@ -506,7 +508,7 @@ body.panelBeige #mascotBubble::after{ background:#FFF3D6; }
       <label class="cookVoiceRow"><input type="checkbox" id="cookVoiceTgl" checked> 手順を自動で読み上げる</label>
       <button class="cookNavBtn" id="cookStopBtn" style="margin-top:8px;">⏹ 読み上げを止める</button>
       <button class="cookNavBtn" id="cookPrepBtn" style="margin-top:8px; display:none;">🧂 味付け分量に戻る</button>
-      <button class="cookNavBtn" id="cookVoiceCmdBtn" style="margin-top:8px; display:none;">🎤 声で操作（「次」で進む）</button>
+      <button class="cookNavBtn" id="cookVoiceCmdBtn" style="margin-top:8px; display:none;">🎤 声で進む（押してから「次」と言う）</button>
       <div id="cookVoiceCmdNote" class="note" style="display:none; margin-top:6px;"></div>
       <div id="cookDoneBox"></div>
     </div>
@@ -526,6 +528,17 @@ body.panelBeige #mascotBubble::after{ background:#FFF3D6; }
       <div id="shopActions" style="margin-top:12px;"></div>
     </div>
     <div class="note">買えたものからタップすると、下に移動して残りが分かります。全部買えたら、冷蔵庫への登録もここからできます。</div>
+  </section>
+
+  <!-- 今日のタスク -->
+  <section id="view-tasks" class="view">
+    <div class="backbar">
+      <button class="backbtn" id="tasksBack">← もどる</button>
+      <div class="viewTitle">✅ 今日のタスク</div>
+    </div>
+    <div class="card" id="taskCard"></div>
+    <div class="note">献立を決める・買い物・料理・食事の記録は自動でチェックされます。買い物がない日などは、行をタップすると手動で完了にできます。</div>
+    <div class="cookBackBar"><button class="cookBackBig" id="tasksBackBottom">← もどる</button></div>
   </section>
 
   <!-- 裏技・保存 -->
@@ -4419,7 +4432,7 @@ function showView(name, push){
   if(currentView === "cook" && name !== "cook" && typeof cookExit === "function") cookExit();
   if(push) viewStack.push(currentView);
   currentView = name;
-  ["home","result","detail","cook","shop","waza","faq","fridge","saved","story","reader","settings"].forEach(function(v){
+  ["home","result","detail","cook","shop","tasks","waza","faq","fridge","saved","story","reader","settings"].forEach(function(v){
     document.getElementById("view-"+v).classList.toggle("on", v===name);
   });
   if(name==="home" || name==="fridge" || name==="saved" || name==="story" || name==="settings") currentTab = name;
@@ -4661,7 +4674,7 @@ var FAQ = [
   { q:"冷蔵庫の数量はどう変わりますか？", a:"冷蔵庫タブで＋／−ボタンで変えられます。また、レシピ詳細で「作った」を押すと、そのレシピで使った分だけ自動で減ります。0になった食材は冷蔵庫から外れます。" },
   { q:"買い物リストはどう作りますか？", a:"レシピ詳細の下にある買い物リストで「コピー」を押すとメモとして使えます。「買い物チェックを開く」を押すと、店でタップしながら消していけるチェックリストになります。全部買えたら、そのまま冷蔵庫に登録もできます。" },
   { q:"火加減の「目安」とはなんですか？", a:"レシピの作り方に火加減の指定がある場合は、そのまま表示しています。指定がない手順は、調理法（炒める・煮る等）から一般的な火加減を推定して、点線の「目安」バッジで表示しています。実際の火加減は、ご家庭のコンロや鍋で調整してください。" },
-  { q:"今日の献立はどう決まりますか？", a:"レシピ詳細の「🍽 今日の献立にする」を押すと、その日の献立としてホームの今日のタスクに反映されます。決めなくても、料理を作って記録すればタスクは完了になります。" },
+  { q:"今日の献立はどう決まりますか？", a:"レシピ詳細の「🍽 今日の献立にする」を押すと、その日の献立として「今日のタスク」に反映されます。決めなくても、料理を作って記録すればタスクは完了になります。" },
   { q:"入力した情報はどこに保存されますか？", a:"すべて、この端末の中だけに保存されます。外部に送信されることはありません。第三者があなたの情報を見ることは一切ありません。" },
   { q:"お金はかかりますか？", a:"使い始めてから30日間は、すべての機能が無料です。31日目からは一部の機能（プレミアム）が有料になります（月額450円・税込を予定）。お支払いの方法は、その時期が来たら設定の「現在のプラン」に表示します。基本機能は無料のままで、知らないうちに課金されることはありません。" },
   { q:"レシピが見つからない時は？", a:"食材の数を減らすか、ジャンルを「指定なし」にしてお試しください。冷蔵庫タブの「冷蔵庫だけで作れるレシピ」も便利です。" },
@@ -4753,6 +4766,7 @@ function speakText(text, opts){
     if(voice) u.voice = voice;
     u.pitch = (opts && typeof opts.pitch === "number") ? opts.pitch : 1.3;
     u.rate = (opts && typeof opts.rate === "number") ? opts.rate : 1.02;
+    u.volume = 1;
     ttsSpeaking = true;
     cookVoiceOnNarrationStart();
     var done = function(){ if(ttsSpeaking){ ttsSpeaking = false; cookVoiceOnNarrationEnd(); } };
@@ -4883,11 +4897,13 @@ function renderTasks(){
   if(!box) return;
   var tasks = todayTasks();
   var tk = dateKey(new Date());
+  var prog = document.getElementById("taskProg");
+  if(prog) prog.textContent = "（" + tasks.filter(function(t){ return t.done; }).length + "/" + tasks.length + "）";
   var html = tasks.map(function(t){
     return '<div class="taskrow' + (t.done ? " done" : "") + '" data-k="' + t.key + '">' +
       '<span class="box">' + (t.done ? "✓" : "") + '</span>' +
-      '<span class="tl">' + esc(t.label) + '</span>' +
-      '<span class="ts">' + (t.auto ? "自動 ✓" : esc(t.sub)) + '</span></div>';
+      '<span class="ttx"><span class="tl">' + esc(t.label) + '</span>' +
+      '<span class="ts">' + (t.auto ? "自動 ✓" : esc(t.sub)) + '</span></span></div>';
   }).join("");
   if(tasks.every(function(t){ return t.done; })){
     html += '<div style="margin-top:10px; font-weight:800; font-size:16.5px;">🎉 今日のタスクは全部完了です。お疲れさまでした。</div>';
@@ -5482,6 +5498,7 @@ function restoreUi(){
       renderReader();
     }
     else if(v === "shop"){ renderShop(); viewStack = ["home"]; showView("shop", false); }
+    else if(v === "tasks"){ renderTasks(); viewStack = ["home"]; showView("tasks", false); }
     else if(v === "waza"){ renderWaza(); viewStack = ["home"]; showView("waza", false); }
     else if(v === "faq"){ renderFaq(); viewStack = ["home"]; showView("faq", false); }
   }catch(e){}
@@ -6372,12 +6389,15 @@ function cookExit(){
   cookStopTimer();
   stopNarration();
   cookWakeOff();
-  cookVC.wantOn = false; cookVCStop(); cookVCBtnPaint(); cookVCNote("");
+  cookVCStop(); cookVCBtnPaint(); cookVCNote("");
   cookState = null;
 }
 
-/* ===== 調理モードの声操作（「次」で進む） ===== */
-var cookVC = { rec: null, wantOn: false, running: false, suspended: false };
+/* ===== 調理モードの声操作（押した時だけ聞き取り、「次」で進む） =====
+   iOSではマイク使用中は音声出力が受話口側の小さい音量に切り替わってしまうため、
+   常時聞き取りはしない。ボタンを押した時だけ数秒間聞き取り、終わったら完全に止める。 */
+var cookVC = { rec: null, active: false, timer: null };
+var COOK_VC_TIMEOUT_MS = 6000;
 function cookVoiceCmdSupported(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
 function cookVCNote(msg){
   var n = document.getElementById("cookVoiceCmdNote");
@@ -6386,7 +6406,9 @@ function cookVCNote(msg){
 }
 function cookVCBtnPaint(){
   var b = document.getElementById("cookVoiceCmdBtn");
-  if(b) b.textContent = cookVC.wantOn ? "🎤 声で操作：ON（押すとOFF）" : "🎤 声で操作（「次」で進む）";
+  if(!b) return;
+  b.textContent = cookVC.active ? "🎤 聞き取り中…「次」と話してください" : "🎤 声で進む（押してから「次」と言う）";
+  b.classList.toggle("listening", !!cookVC.active);
 }
 function cookGoNext(){
   if(!cookState) return;
@@ -6402,64 +6424,73 @@ function cookGoPrev(){
   else if(cookState.idx > 0){ cookState.idx--; renderCookStep(true); }
 }
 function cookVCStart(){
-  if(!cookVC.wantOn || cookVC.running || !cookState || currentView !== "cook") return;
+  if(cookVC.active || !cookState || currentView !== "cook") return;
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR) return;
+  if(ttsSpeaking || curAudio){ cookVCNote("読み上げが終わってから押してください"); return; }
   try{
     var rec = new SR();
     cookVC.rec = rec;
-    rec.continuous = true;
+    rec.continuous = false;
     rec.interimResults = false;
+    rec.maxAlternatives = 3;
     rec.lang = (window.PAPATTO_I18N && PAPATTO_I18N.getLang() === "zh") ? "zh-TW" : "ja-JP";
     rec.onresult = function(ev){
-      for(var i = ev.resultIndex; i < ev.results.length; i++){
+      var handled = false;
+      for(var i = ev.resultIndex; i < ev.results.length && !handled; i++){
         if(!ev.results[i].isFinal) continue;
-        var text = "";
-        try{ text = ev.results[i][0].transcript || ""; }catch(e){}
-        if(!text) continue;
-        if(/次|つぎ|ネクスト|next|下一步/i.test(text)){ cookGoNext(); }
-        else if(/前|もどる|戻る|まえ|上一步/.test(text)){ cookGoPrev(); }
+        for(var j = 0; j < ev.results[i].length && !handled; j++){
+          var text = "";
+          try{ text = ev.results[i][j].transcript || ""; }catch(e){}
+          if(!text) continue;
+          if(/次|つぎ|ネクスト|next|下一步/i.test(text)){ handled = true; cookVCStop(); cookVCBtnPaint(); cookVCNote(""); cookGoNext(); }
+          else if(/前|もどる|戻る|まえ|上一步/.test(text)){ handled = true; cookVCStop(); cookVCBtnPaint(); cookVCNote(""); cookGoPrev(); }
+        }
       }
+      if(!handled){ cookVCStop(); cookVCBtnPaint(); cookVCNote("聞き取れませんでした。もう一度ボタンを押して話してください"); }
     };
     rec.onend = function(){
-      cookVC.running = false;
-      if(cookVC.wantOn && cookState && currentView === "cook" && !ttsSpeaking){
-        setTimeout(function(){ cookVCStart(); }, 350);
-      }
+      /* セッションが自然に終わった場合も完全停止に戻す（自動再開はしない） */
+      if(cookVC.rec === rec){ cookVCStop(); cookVCBtnPaint(); }
     };
     rec.onerror = function(ev){
-      cookVC.running = false;
+      var wasActive = cookVC.active;
+      cookVCStop(); cookVCBtnPaint();
       if(ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")){
-        cookVC.wantOn = false; cookVCBtnPaint();
-        cookVCNote("マイクの許可が必要です。ブラウザの許可を確認してください。声で操作をOFFにしました。");
+        cookVCNote("マイクの許可が必要です。ブラウザの許可を確認してください。");
+      } else if(wasActive && ev && ev.error === "no-speech"){
+        cookVCNote("声が聞き取れませんでした。もう一度ボタンを押して話してください");
       }
     };
-    cookVC.running = true;
+    cookVC.active = true;
+    cookVCBtnPaint();
+    cookVCNote("聞き取り中です。「次」と話してください");
     rec.start();
-  }catch(e){ cookVC.running = false; }
+    cookVC.timer = setTimeout(function(){
+      if(cookVC.active){ cookVCStop(); cookVCBtnPaint(); cookVCNote("時間切れで聞き取りを止めました"); }
+    }, COOK_VC_TIMEOUT_MS);
+  }catch(e){ cookVCStop(); cookVCBtnPaint(); }
 }
 function cookVCStop(){
-  if(cookVC.rec){ try{ cookVC.rec.onend = null; cookVC.rec.onerror = null; cookVC.rec.stop(); }catch(e){} cookVC.rec = null; }
-  cookVC.running = false; cookVC.suspended = false;
+  if(cookVC.timer){ clearTimeout(cookVC.timer); cookVC.timer = null; }
+  if(cookVC.rec){
+    var rec = cookVC.rec; cookVC.rec = null;
+    try{ rec.onresult = null; rec.onend = null; rec.onerror = null; }catch(e){}
+    try{ rec.abort(); }catch(e){ try{ rec.stop(); }catch(e2){} }
+  }
+  cookVC.active = false;
 }
 function cookVoiceCmdToggle(){
   if(!cookVoiceCmdSupported()){ cookVCNote("この環境では声の操作が使えません"); return; }
-  cookVC.wantOn = !cookVC.wantOn;
-  cookVCBtnPaint();
-  if(cookVC.wantOn){ cookVCNote("声で操作ON。「次」と言うと次の手順に進みます（マイクの許可が必要です）"); cookVCStart(); }
-  else { cookVCStop(); cookVCNote(""); }
+  if(cookVC.active){ cookVCStop(); cookVCBtnPaint(); cookVCNote(""); return; }
+  cookVCStart();
 }
 function cookVoiceOnNarrationStart(){
-  if(cookVC.wantOn && cookVC.running){
-    cookVC.suspended = true;
-    if(cookVC.rec){ try{ cookVC.rec.stop(); }catch(e){} }
-  }
+  /* 読み上げが始まったら聞き取りは完全停止する（止めたまま自動では再開しない） */
+  if(cookVC.active){ cookVCStop(); cookVCBtnPaint(); cookVCNote(""); }
 }
 function cookVoiceOnNarrationEnd(){
-  if(cookVC.suspended){
-    cookVC.suspended = false;
-    setTimeout(function(){ cookVCStart(); }, 250);
-  }
+  /* 聞き取りの自動再開はしない。マイクが完全に止まった状態を保ち、読み上げの音量が通常に戻るようにする */
 }
 
 /* ===== アレンジレパートリー（軽量版） ===== */
@@ -7137,6 +7168,10 @@ function boot(){
   });
   document.getElementById("resultBack").onclick = function(){ goBack(); };
   document.getElementById("shopBack").onclick = function(){ goBack(); };
+  document.getElementById("taskOpenBtn").onclick = function(){ renderTasks(); showView("tasks", true); };
+  document.getElementById("tasksBack").onclick = function(){ goBack(); };
+  var tbb = document.getElementById("tasksBackBottom");
+  if(tbb) tbb.onclick = function(){ goBack(); };
   document.getElementById("wazaBtn").onclick = function(){ renderWaza(); showView("waza", true); };
   document.getElementById("cookBack").onclick = function(){ cookExit(); goBack(); };
   var cbb = document.getElementById("cookBackBottom");
@@ -7316,11 +7351,15 @@ var ZH = {
   "✨ 裏技・保存コーナー":"✨ 小秘訣・保存專區","美味しくする技と、食材の保存法":"讓料理更好吃的技巧與食材保存法",
   "❓ 質問コーナー":"❓ 常見問題專區","使い方と、よくある質問":"使用方式與常見問題",
   "✅ 今日のタスク":"✅ 今日任務","🍳 作りたい料理":"🍳 想做的料理",
+  "献立を決める・買い物・料理・食事の記録は自動でチェックされます。買い物がない日などは、行をタップすると手動で完了にできます。":"決定菜單、購物、料理、用餐記錄會自動勾選。沒有購物的日子等，點一下該行即可手動完成。",
   "作りたい料理を入れておくと、ここに一覧で並びます。「、」で区切ると、まとめて追加できます。アプリ内にレシピがある料理は、タップで開けます。":"輸入想做的料理後，會在這裡列成清單。用「、」分隔即可一次加入多樣。App 內有食譜的料理，點一下即可開啟。",
   "← もどる":"← 返回","レシピ結果":"食譜結果","レシピ詳細":"食譜詳情",
   "👩‍🍳 調理モード":"👩‍🍳 烹飪模式","◀ 前へ":"◀ 上一步","🔊 読み上げ":"🔊 朗讀",
   "次へ ▶":"下一步 ▶","手順を自動で読み上げる":"自動朗讀步驟","⏹ 読み上げを止める":"⏹ 停止朗讀",
   "🧂 味付け分量に戻る":"🧂 回到調味料份量","🎤 声で操作（「次」で進む）":"🎤 語音操作（說「下一步」前進）","🎤 声で操作：ON（押すとOFF）":"🎤 語音操作：ON（按下關閉）",
+  "🎤 声で進む（押してから「次」と言う）":"🎤 語音前進（按下後說「下一步」）","🎤 聞き取り中…「次」と話してください":"🎤 聆聽中…請說「下一步」",
+  "聞き取り中です。「次」と話してください":"正在聆聽。請說「下一步」","聞き取れませんでした。もう一度ボタンを押して話してください":"沒有聽清楚。請再按一次按鈕說話",
+  "声が聞き取れませんでした。もう一度ボタンを押して話してください":"沒有聽到聲音。請再按一次按鈕說話","時間切れで聞き取りを止めました":"時間到，已停止聆聽","読み上げが終わってから押してください":"請等朗讀結束後再按",
   "調理モードは、最初に「準備」の確認をしてから手順に入ります。時間が書かれた手順では、タイマーが終わると音と声でお知らせし、次の手順に進みます。対応機種では、調理モードの間は画面が消えにくくなります。":"烹飪模式會先確認「準備」，再進入步驟。步驟中有標示時間時，計時結束會以聲音和語音通知，並進入下一步驟。在支援的裝置上，烹飪模式期間螢幕較不容易熄滅。",
   "🛒 買い物チェック":"🛒 購物清單",
   "買えたものからタップすると、下に移動して残りが分かります。全部買えたら、冷蔵庫への登録もここからできます。":"買到的項目點一下會移到下方，方便確認剩餘數量。全部買齊後，也可以從這裡登記到冰箱。",
