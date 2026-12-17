@@ -297,6 +297,16 @@ ol.steps li{margin-bottom:8px;}
 .appIcon[data-icon="bento"] .aiSub{color:#2E7D46;}
 .appIcon[data-icon="ramen"]{background:linear-gradient(150deg,#FFE3D9,#FF7A59); color:#7A2410; box-shadow:0 6px 14px rgba(230,90,50,.45);}
 .appIcon[data-icon="ramen"] .aiSub{color:#A03A28;}
+.appIcon[data-icon="xmas"]{background:linear-gradient(150deg,#D9F7E3,#3FA34D); color:#0E4020; box-shadow:0 6px 14px rgba(38,140,70,.45);}
+.appIcon[data-icon="xmas"] .aiSub{color:#1E6B34;}
+.xmasBanner{display:flex; align-items:center; gap:12px; margin:14px 0 4px; padding:14px 16px; border-radius:18px; background:linear-gradient(135deg,#14532A,#2E9E4F 55%,#C0392B); color:#fff; box-shadow:0 8px 20px rgba(20,90,45,.35); border:2.5px solid #ffffff;}
+.xmasBanner[hidden]{display:none;}
+.xmasBanner .xbIc{font-size:38px; line-height:1;}
+.xmasBanner .xbTx{flex:1;}
+.xmasBanner .xbTitle{font-size:19px; font-weight:900;}
+.xmasBanner .xbSub{font-size:13.5px; opacity:.92; margin-top:2px;}
+.xmasBanner .xbBtn{flex:none; background:#fff; color:#B03A2E; border:none; font-family:inherit; font-size:16px; font-weight:900; padding:10px 18px; border-radius:999px; cursor:pointer; box-shadow:0 3px 8px rgba(0,0,0,.25);}
+.xmasBanner .xbBtn:active{transform:scale(.96);}
 .appIcon[data-icon="waza"]{background:linear-gradient(150deg,#F0E7FF,#B79CED); color:#3D2A6E; box-shadow:0 6px 14px rgba(130,95,200,.40);}
 .appIcon[data-icon="waza"] .aiSub{color:#5F45A3;}
 .appIcon[data-icon="story"]{background:linear-gradient(150deg,#E4EBFF,#8FA3E8); color:#26366E; box-shadow:0 6px 14px rgba(90,110,190,.40);}
@@ -483,6 +493,11 @@ body.panelBeige #mascotBubble::after{ background:#FFF3D6; }
         <button class="spk" id="charaSpeakBtn" type="button">🔊 声で聞く</button>
       </div>
     </div>
+    <div class="xmasBanner" id="xmasBanner" hidden>
+      <div class="xbIc">🎄</div>
+      <div class="xbTx"><div class="xbTitle">クリスマス特集 🎅</div><div class="xbSub">王道からアレンジ、変わりネタまで20品・12月25日まで</div></div>
+      <button class="xbBtn" id="xmasOpenBtn" type="button">見る</button>
+    </div>
     <h2 class="sec">✅ 今日のタスク<span id="taskProg"></span></h2>
     <div class="iconGrid" id="taskGrid">
       <button class="cornerBtn taskBtn" data-task="menu"><span class="tbIcon">🍽</span><span class="tbLabel">今日の献立を決める</span><span class="cs" data-tsub="menu"></span></button>
@@ -501,6 +516,7 @@ body.panelBeige #mascotBubble::after{ background:#FFF3D6; }
       <button class="appIcon" data-icon="season" id="seasonBtn"><span class="aiIc">🍂</span><span class="aiLabel"><span id="seasonName">今の季節</span></span><span class="aiSub" id="seasonCount"></span></button>
       <button class="appIcon" data-icon="bento" id="bentoBtn"><span class="aiIc">🍱</span><span class="aiLabel">お弁当レシピ</span><span class="aiSub" id="bentoCount"></span></button>
       <button class="appIcon" data-icon="ramen" id="ramenBtn"><span class="aiIc">🍜</span><span class="aiLabel">おうちラーメン特集</span><span class="aiSub" id="ramenCount"></span></button>
+      <button class="appIcon" data-icon="xmas" id="xmasBtn" hidden><span class="aiIc">🎄</span><span class="aiLabel">クリスマス特集</span><span class="aiSub" id="xmasCount"></span></button>
       <button class="appIcon" data-icon="waza" id="wazaBtn"><span class="aiIc">✨</span><span class="aiLabel">裏技・保存コーナー</span><span class="aiSub">美味しくする技と、食材の保存法</span></button>
       <button class="appIcon" data-icon="story" id="storyOpenBtn"><span class="aiIc">📖</span><span class="aiLabel">小話・記録</span><span class="aiSub">食の小話</span></button>
       <button class="appIcon" data-icon="faq" id="faqBtn"><span class="aiIc">❓</span><span class="aiLabel">質問コーナー</span><span class="aiSub">使い方と、よくある質問</span></button>
@@ -584,6 +600,27 @@ body.panelBeige #mascotBubble::after{ background:#FFF3D6; }
     </div>
 
   
+    <button type="button" class="helpBtn" data-help-open>❓ このページの説明を見る</button>
+  </section>
+
+  <!-- クリスマス特集（期間限定：2026-12-25まで目玉表示） -->
+  <section id="view-xmas" class="view">
+    <div class="backbar">
+      <button class="backbtn" id="xmasBack">← もどる</button>
+      <div class="viewTitle">🎄 クリスマス特集</div>
+    </div>
+    <div class="card">
+      <div class="featCatch">12月25日までの期間限定🎅 王道から変わりネタまで20品</div>
+      <div class="note">クリスマスの食卓のための特集です。定番のローストチキンやローストビーフなどの「王道」、和風やひと工夫の「アレンジ」、食卓で笑顔になる「変わりネタ」の3つのグループに分けました。気になる一品をタップすると、材料と作り方が開きます。分量は2人分が基本です（大皿料理は目安を手順に書いています）。</div>
+    </div>
+    <h3 class="subsec">👑 王道</h3>
+    <div id="xmasOudoBox"></div>
+    <h3 class="subsec">✨ アレンジ</h3>
+    <div id="xmasArrangeBox"></div>
+    <h3 class="subsec">🎁 変わりネタ</h3>
+    <div id="xmasKawariBox"></div>
+    <div class="note">この特集は12月25日までの目玉コーナーです。26日以降はホームの目玉表示が自動で消えますが、レシピ自体は冬のレシピとして引き続き探せます。</div>
+
     <button type="button" class="helpBtn" data-help-open>❓ このページの説明を見る</button>
   </section>
 
@@ -4182,7 +4219,7 @@ var RECIPES = [
 {n:"みかんミルクゼリー",g:"スイーツ",s:"冬",t:10,lv:"かんたん",main:["みかん","牛乳"],c:"みかん果汁と牛乳の、2つの味が楽しめるゼリーです。",cat:"冷たいスイーツ",
  ing:[["みかん","4個"],["牛乳","200ml"],["砂糖","大さじ2"],["ゼラチン","5g"]],
  steps:["ゼラチンは水大さじ2でふやかしておく。","みかん3個は果汁をしぼり、1個は薄皮をむいて小房に分ける。","牛乳と砂糖を鍋で温めてゼラチンを溶かし、火を止めて果汁を混ぜる。","小房を入れたカップに注ぎ、冷蔵庫で3時間冷やす。"]},
-{n:"苺サンタのスコップケーキ",g:"スイーツ",s:"冬",t:20,lv:"かんたん",main:["いちご","生クリーム"],c:"市販スポンジで作る、すくって食べるクリスマスのケーキです。",cat:"冷たいスイーツ",
+{n:"苺サンタのスコップケーキ",g:"スイーツ",s:"冬",t:20,lv:"かんたん",main:["いちご","生クリーム"],c:"市販スポンジで作る、すくって食べるクリスマスのケーキです。",xmas:1,xcat:"王道",cat:"冷たいスイーツ",
  ing:[["市販スポンジケーキ","1台分"],["生クリーム","200ml"],["砂糖","大さじ2"],["プレーンヨーグルト","100g"],["いちご","8粒"]],
  steps:["いちごはへたを取り、飾り用を残して半分に切る。","生クリームに砂糖を加えて泡立て、ヨーグルトを混ぜる。","器にスポンジを敷き、クリームと切ったいちごを重ねる。","冷蔵庫で1時間ほどなじませ、飾りのいちごをサンタのようにのせる。"]},
 {n:"コーヒーゼリー",g:"スイーツ",s:"通年",t:10,lv:"かんたん",main:["コーヒー"],c:"大人の味の定番。牛乳をかけてどうぞ。",cat:"冷たいスイーツ",
@@ -4242,10 +4279,10 @@ var RECIPES = [
 {n:"りんご飴",g:"スイーツ",s:"秋",t:15,lv:"ふつう",main:["りんご"],c:"お祭りの味をおうちで。小さいりんごで作ります。",cat:"子どもと作る",
  ing:[["りんご","小ぶりのもの4個"],["砂糖","100g"],["水","大さじ3"]],
  steps:["りんごは洗って水気をよくふき、竹串を刺す（ここは子どもの担当）。","鍋に砂糖と水を入れ、混ぜずに薄く色づくまで煮詰める。","りんごを手早く回して飴をからめる。熱いので、飴がけは大人が行ってください。","クッキングシートに置いて冷まし固める。"]},
-{n:"サンタいちご",g:"スイーツ",s:"冬",t:10,lv:"かんたん",main:["いちご","生クリーム"],c:"いちごとクリームで小さなサンタ。クリスマスの飾りに。",cat:"子どもと作る",
+{n:"サンタいちご",g:"スイーツ",s:"冬",t:10,lv:"かんたん",main:["いちご","生クリーム"],c:"いちごとクリームで小さなサンタ。クリスマスの飾りに。",xmas:1,xcat:"変わりネタ",cat:"子どもと作る",
  ing:[["いちご","6粒"],["生クリーム","50ml"],["砂糖","小さじ1"],["チョコチップ","少々"]],
  steps:["いちごはへたを取り、先端の1/3を切る。","生クリームに砂糖を加えて固く泡立てる。","切り口にクリームを絞り、切った先端を帽子のように戻す。","チョコチップで目をつける（飾り付けは子どもの担当）。"]},
-{n:"ツリークッキー",g:"スイーツ",s:"冬",t:25,lv:"かんたん",main:["ホットケーキミックス","抹茶パウダー"],c:"抹茶の緑でツリーの形に。飾り付けが楽しいクッキーです。",cat:"子どもと作る",
+{n:"ツリークッキー",g:"スイーツ",s:"冬",t:25,lv:"かんたん",main:["ホットケーキミックス","抹茶パウダー"],c:"抹茶の緑でツリーの形に。飾り付けが楽しいクッキーです。",xmas:1,xcat:"変わりネタ",cat:"子どもと作る",
  ing:[["ホットケーキミックス","200g"],["バター","50g"],["砂糖","大さじ3"],["牛乳","大さじ2"],["抹茶パウダー","小さじ2"],["アラザン","少々"]],
  steps:["やわらかくしたバターと砂糖を混ぜ、ホットケーキミックス、抹茶パウダー、牛乳を加えてまとめる。","厚さ5mmに伸ばし、ツリーの形に抜くか、三角に切る。","トースターで12分ほど焼く（オーブンなら170℃で12分）。","冷めたらアラザンで飾る（飾り付けは子どもの担当）。"]},
 {n:"材料2つの生チョコ風",g:"スイーツ",s:"通年",t:10,lv:"かんたん",main:["チョコパイ","牛乳"],c:"市販のチョコパイと牛乳だけ。丸める係は子どもに。",cat:"子どもと作る",
@@ -4378,7 +4415,60 @@ var RECIPES = [
  steps:["玉ねぎは薄切り、にんじんとじゃがいもは薄い短冊切りにする（薄く切ると早く火が通る）。","鍋に油を熱して豚肉と野菜を炒め、水と鶏ガラスープの素を加えて野菜がやわらかくなるまで約8分煮る。","火を弱めてカレールウを溶き入れ、醤油を加えて2分煮る。","別の鍋で中華麺を表示時間どおりにゆで、湯を切る。器に麺を入れ、カレースープをかける。"]},
 {n:"さっぱりサラダラーメン",g:"中華",s:"夏",t:15,lv:"かんたん",main:["中華麺","ハム","きゅうり"],c:"冷たい麺に野菜とハムをのせて、ごまだれで。暑い日にうれしい、冷やし中華風のアレンジです。",ramen:1,
  ing:[["中華麺（生）","2玉"],["ハム","4枚"],["きゅうり","1本"],["トマト","1個"],["卵","1個"],["練りごま","大さじ2"],["醤油","大さじ2"],["酢","大さじ1"],["砂糖","小さじ2"],["水","大さじ2"]],
- steps:["卵は薄焼き卵にして細切りにする（錦糸卵）。ハムときゅうりは細切りに、トマトはくし形に切る。","練りごま、醤油、酢、砂糖、水を混ぜてごまだれを作る。","中華麺を表示時間どおりにゆで、冷水で洗って水気をしっかり切る。","器に麺を盛り、ハム、きゅうり、トマト、錦糸卵をのせて、ごまだれをかける。"]}
+ steps:["卵は薄焼き卵にして細切りにする（錦糸卵）。ハムときゅうりは細切りに、トマトはくし形に切る。","練りごま、醤油、酢、砂糖、水を混ぜてごまだれを作る。","中華麺を表示時間どおりにゆで、冷水で洗って水気をしっかり切る。","器に麺を盛り、ハム、きゅうり、トマト、錦糸卵をのせて、ごまだれをかける。"]},
+
+/* ---------- クリスマス特集（2026-12-17追加・xmas:1 で特集に表示） ---------- */
+{n:"ローストチキン",g:"洋食",s:"冬",t:45,lv:"ふつう",main:["鶏肉","じゃがいも","玉ねぎ"],c:"骨付きもも肉をオーブンで香ばしく。クリスマスの主役になる王道の一品です。",xmas:1,xcat:"王道",
+ ing:[["鶏もも肉（骨付き）","2本"],["塩","小さじ1"],["こしょう","少々"],["にんにく","1片"],["オリーブオイル","大さじ1"],["ローズマリー（生）","2枝"],["じゃがいも","2個"],["玉ねぎ","1個"]],
+ steps:["鶏肉は冷蔵庫から出して30分ほど置き、室温に戻す。水気をふき、すりおろしたにんにく、塩、こしょう、オリーブオイルをすり込む。","じゃがいもは一口大、玉ねぎはくし形に切り、天板に広げて塩少々（分量外）をふる。","天板に鶏肉をのせ、ローズマリーを添えて、200℃に予熱したオーブンで30分ほど焼く。皮がこんがりして、肉汁が透明になれば焼き上がり。","焼き上がったら10分ほど休ませてから切り分け、付け合わせの野菜と一緒に盛る。"]},
+{n:"ローストビーフ",g:"洋食",s:"冬",t:50,lv:"ふつう",main:["牛肉","にんにく"],c:"フライパンとアルミホイルで作る、しっとりロゼ色のごちそうです。",xmas:1,xcat:"王道",
+ ing:[["牛ももブロック肉","400g"],["塩","小さじ1"],["こしょう","少々"],["にんにく","1片"],["サラダ油","大さじ1"],["醤油","大さじ1"],["みりん","大さじ1"],["バター","10g"]],
+ steps:["牛肉は冷蔵庫から出して1時間ほど置いて室温に戻し、塩、こしょう、すりおろしたにんにくを全体にすり込む。","フライパンにサラダ油を熱し、強火で全面に焼き色をつける（各面1分ほど）。","アルミホイルで二重に包み、そのまま30分休ませる。休ませる間に余熱で火が入ります。","肉を取り出したフライパンに醤油、みりん、バターを入れてさっと煮詰め、ソースにする。肉を薄く切り分けて盛り、ソースをかける。"]},
+{n:"フライパンミートローフ",g:"洋食",s:"冬",t:40,lv:"ふつう",main:["ひき肉","玉ねぎ","卵"],c:"真ん中にうずら卵が並ぶ、切り分ける楽しみのあるパーティーの定番です。",xmas:1,xcat:"王道",
+ ing:[["合いびき肉","300g"],["玉ねぎ","1/2個"],["パン粉","1/2カップ"],["牛乳","大さじ3"],["卵","1個"],["塩","小さじ1/2"],["こしょう","少々"],["ゆでうずら卵","6個"],["ケチャップ","大さじ3"],["中濃ソース","大さじ2"],["バター","10g"]],
+ steps:["玉ねぎはみじん切りにして耐熱容器に入れ、電子レンジ（600W）で2分加熱して冷ます。パン粉は牛乳に浸しておく。","ボウルにひき肉、玉ねぎ、パン粉、卵、塩、こしょうを入れて粘りが出るまでよく練る。","フライパンにバターを溶かし、肉だねの半分を厚さ2cmほどに広げ、中央にうずら卵を一列に並べ、残りの肉だねで包むようにかぶせて形を整える。","ふたをして弱めの中火で15分、裏返してさらに10分蒸し焼きにする。竹串を刺して透明な肉汁が出れば完成。","同じフライパンにケチャップと中濃ソースを入れてさっと煮詰め、ソースにする。少し休ませてから切り分け、ソースをかける。"]},
+{n:"リースサラダ",g:"洋食",s:"冬",t:15,lv:"かんたん",main:["ベビーリーフ","ミニトマト","生ハム"],c:"大きなお皿に輪の形に盛るだけ。テーブルが一気にクリスマスになります。",xmas:1,xcat:"王道",
+ ing:[["ベビーリーフ","1袋"],["ミニトマト","6個"],["生ハム","4枚"],["モッツァレラチーズ","100g"],["オリーブオイル","大さじ2"],["レモン汁","大さじ1"],["塩","少々"],["こしょう","少々"]],
+ steps:["ベビーリーフは洗って水気をよく切り、ミニトマトは半分に切る。モッツァレラは一口大にちぎる。","大きな平皿の中央に小さい器を置き、その周りにベビーリーフをドーナツ状（輪の形）に盛る。","ミニトマト、モッツァレラ、生ハムをバランスよく散らす。","オリーブオイル、レモン汁、塩、こしょうを混ぜて回しかけ、中央の器を外して出す。"]},
+{n:"クラムチャウダー",g:"洋食",s:"冬",t:25,lv:"かんたん",main:["あさり","じゃがいも","牛乳"],c:"あさりの缶詰で手軽に。寒い夜にうれしい、クリーミーなスープです。",xmas:1,xcat:"王道",
+ ing:[["あさり水煮缶","1缶"],["じゃがいも","1個"],["玉ねぎ","1/2個"],["ベーコン","2枚"],["バター","10g"],["小麦粉","大さじ2"],["牛乳","300ml"],["水","100ml"],["コンソメ","小さじ1"],["塩","少々"],["こしょう","少々"]],
+ steps:["じゃがいもと玉ねぎは1cm角、ベーコンは1cm幅に切る。あさりは缶汁と身に分けておく。","鍋にバターを溶かしてベーコン、玉ねぎ、じゃがいもを炒め、小麦粉を加えて粉っぽさがなくなるまで炒める。","水と缶汁、コンソメを加えてじゃがいもがやわらかくなるまで10分ほど煮る。","牛乳とあさりの身を加え、沸騰させないように温めて、塩、こしょうで味を調える。"]},
+{n:"牛乳で作るポテトグラタン",g:"洋食",s:"冬",t:30,lv:"かんたん",main:["じゃがいも","牛乳","チーズ"],c:"じゃがいもを牛乳で煮て焼くだけ。ホワイトソースを作らない簡単グラタンです。",xmas:1,xcat:"王道",
+ ing:[["じゃがいも","3個"],["牛乳","300ml"],["にんにく","1片"],["塩","小さじ1/2"],["こしょう","少々"],["バター","10g"],["ピザ用チーズ","50g"]],
+ steps:["じゃがいもは皮をむいて2〜3mmの薄切りにし、水にはさらさない（でんぷんでとろみがつきます）。にんにくは半分に切る。","鍋にじゃがいも、牛乳、にんにく、塩を入れて弱火で10分ほど、じゃがいもがやわらかくなるまで煮る。にんにくは取り出す。","バターを塗った耐熱皿に移し、ピザ用チーズをのせる。","220℃に予熱したオーブン（またはトースター）で12〜15分、こんがり焼き色がつくまで焼く。"]},
+{n:"ブッシュ・ド・ノエル風ロールケーキ",g:"スイーツ",s:"冬",t:35,lv:"ふつう",main:["市販ロールケーキ","チョコレート","生クリーム"],c:"市販のロールケーキで作る切り株ケーキ。フォークでつける木目が楽しい一品です。",xmas:1,xcat:"王道",cat:"焼き菓子",
+ ing:[["市販ロールケーキ","1本"],["板チョコレート","2枚"],["生クリーム","100ml"],["ココアパウダー","小さじ1"],["粉糖","少々"],["アラザン","少々"]],
+ steps:["生クリームを鍋で温め（沸騰させない）、刻んだチョコレートを加えて溶かし、ツヤが出るまで混ぜる。粗熱が取れたら冷蔵庫で30分ほど冷やし、塗りやすい固さにする。","ロールケーキの端を斜めに切り取り、切り取った部分を「枝」として本体の側面にチョコクリームで貼り付ける。","全体にチョコクリームを塗り、フォークの背で縦に線を引いて木目をつける。切り口はクリームを薄く塗り、年輪のように渦を描く。","粉糖を茶こしでふって雪に見立て、アラザンを飾る。"]},
+{n:"和風照り焼きローストチキン",g:"和食",s:"冬",t:35,lv:"かんたん",main:["鶏肉","醤油","はちみつ"],c:"醤油とはちみつの照りが食欲をそそる、和風アレンジのローストチキンです。",xmas:1,xcat:"アレンジ",
+ ing:[["鶏もも肉（骨付き）","2本"],["醤油","大さじ3"],["みりん","大さじ3"],["酒","大さじ2"],["はちみつ","大さじ1"],["しょうが","1片"]],
+ steps:["すりおろしたしょうがと調味料をすべて混ぜ、鶏肉を30分ほど漬け込む。","フライパンに皮目を下にして鶏肉を並べ（油は不要）、中火で皮がこんがりするまで7〜8分焼く。","裏返してふたをし、弱火で10分ほど火を通す。","漬けだれを加えて中火で煮詰め、とろみと照りが出たら全体にからめる。"]},
+{n:"チキンのトマトクリーム煮",g:"イタリアン",s:"冬",t:25,lv:"かんたん",main:["鶏肉","トマト缶","生クリーム"],c:"トマトの酸味と生クリームのコク。赤と白のコントラストがクリスマスらしい煮込みです。",xmas:1,xcat:"アレンジ",
+ ing:[["鶏もも肉","1枚"],["玉ねぎ","1/2個"],["しめじ","1/2パック"],["にんにく","1片"],["オリーブオイル","大さじ1"],["トマト缶（カット）","1/2缶"],["コンソメ","小さじ1"],["生クリーム","100ml"],["塩","少々"],["こしょう","少々"]],
+ steps:["鶏肉は一口大に切って塩、こしょうをふる。玉ねぎは薄切り、しめじはほぐす。にんにくはみじん切りにする。","フライパンにオリーブオイルとにんにくを入れて熱し、鶏肉を皮目からこんがり焼いて一度取り出す。","同じフライパンで玉ねぎとしめじを炒め、トマト缶とコンソメを加えて5分ほど煮る。","鶏肉を戻してさらに5分煮て、生クリームを加えて温め、塩、こしょうで味を調える。"]},
+{n:"ピンチョス風ひとくちオードブル",g:"洋食",s:"冬",t:15,lv:"かんたん",main:["バゲット","サーモン","クリームチーズ"],c:"バゲットにのせてピックで止めるだけ。並べるとパーティーらしくなる前菜です。",xmas:1,xcat:"アレンジ",
+ ing:[["バゲット","1/2本"],["スモークサーモン","6切れ"],["クリームチーズ","50g"],["ミニトマト","6個"],["グリーンオリーブ","6個"],["パセリ","少々"]],
+ steps:["バゲットは1.5cm厚さに切り、トースターで軽く焼く。クリームチーズは室温に戻してやわらかくする。","バゲットにクリームチーズを塗り、スモークサーモンをふんわりのせる。","ミニトマトとオリーブをのせ、ピック（つまようじでも可）で止める。","みじん切りのパセリを散らして大皿に並べる。"]},
+{n:"サーモンとアボカドのカルパッチョ",g:"洋食",s:"冬",t:15,lv:"かんたん",main:["サーモン","アボカド","レモン"],c:"サーモンの赤とアボカドの緑で、切って盛るだけなのに華やかな一皿です。",xmas:1,xcat:"アレンジ",
+ ing:[["刺身用サーモン","150g"],["アボカド","1個"],["玉ねぎ","1/4個"],["レモン汁","大さじ1"],["オリーブオイル","大さじ2"],["塩","小さじ1/3"],["こしょう","少々"]],
+ steps:["玉ねぎは薄くスライスして水に5分さらし、水気をしっかり絞る。アボカドは皮と種を取り、5mm幅に切ってレモン汁の半分をかける。","サーモンは薄くそぎ切りにする。","平皿にサーモンとアボカドを交互に並べ、玉ねぎを散らす。","残りのレモン汁、オリーブオイル、塩、こしょうを混ぜて回しかけ、食べる直前まで冷蔵庫で冷やす。"]},
+{n:"かぼちゃのポタージュ",g:"洋食",s:"冬",t:25,lv:"かんたん",main:["かぼちゃ","牛乳","玉ねぎ"],c:"かぼちゃの甘みが広がる温かいスープ。仕上げの生クリームでごちそう感が出ます。",xmas:1,xcat:"アレンジ",
+ ing:[["かぼちゃ","1/4個"],["玉ねぎ","1/2個"],["バター","10g"],["水","200ml"],["コンソメ","小さじ1"],["牛乳","200ml"],["塩","少々"],["こしょう","少々"],["生クリーム","大さじ2"]],
+ steps:["かぼちゃは種とワタを取り、一口大に切る。玉ねぎは薄切りにする。","鍋にバターを溶かして玉ねぎを炒め、透き通ったらかぼちゃ、水、コンソメを加えて15分ほど煮る。","かぼちゃがやわらかくなったら火を止め、マッシャーで粗くつぶす（なめらか好みならブレンダーで）。","牛乳を加えて温め、塩、こしょうで味を調える。器に注ぎ、生クリームを回しかける。"]},
+{n:"市販パイシートの簡単キッシュ",g:"洋食",s:"冬",t:35,lv:"ふつう",main:["冷凍パイシート","ほうれん草","ベーコン"],c:"冷凍パイシートを使えば失敗なし。ほうれん草とベーコンの定番キッシュです。",xmas:1,xcat:"アレンジ",
+ ing:[["冷凍パイシート","1枚"],["卵","2個"],["牛乳","100ml"],["生クリーム","50ml"],["ほうれん草","1/2束"],["ベーコン","2枚"],["ピザ用チーズ","40g"],["塩","少々"],["こしょう","少々"]],
+ steps:["パイシートは室温で10分ほど戻し、耐熱皿（直径18cmほど）よりひと回り大きく伸ばして敷き込み、底にフォークで数か所穴を開ける。","ほうれん草はさっとゆでて水気を絞り、3cmに切る。ベーコンは1cm幅に切ってフライパンで炒める。","ボウルに卵、牛乳、生クリーム、塩、こしょうを混ぜ、ほうれん草、ベーコン、チーズを加える。","パイシートに流し入れ、180℃に予熱したオーブンで25分ほど、表面がこんがりして中央が固まるまで焼く。少し休ませてから切り分ける。"]},
+{n:"唐揚げツリー",g:"和食",s:"冬",t:30,lv:"ふつう",main:["鶏肉","ブロッコリー","ミニトマト"],c:"ブロッコリーのツリーに唐揚げとトマトを飾る、子どもが喜ぶ変わりネタです。",xmas:1,xcat:"変わりネタ",
+ ing:[["鶏もも肉","1枚"],["醤油","大さじ1"],["酒","大さじ1"],["しょうが","1片"],["片栗粉","大さじ4"],["揚げ油","適量"],["ブロッコリー","1株"],["ミニトマト","6個"],["粉チーズ","少々"]],
+ steps:["鶏肉は一口大に切り、醤油、酒、すりおろしたしょうがで15分ほど下味をつけ、片栗粉をまぶす。","170℃の油で4〜5分、こんがり色づくまで揚げて油を切る（唐揚げ）。","ブロッコリーは小房に分けて塩ゆで（分量外）し、水気を切る。","大皿の中央にブロッコリーを円錐（ツリー）状に積み上げ、唐揚げとミニトマトをバランスよく差し込むよう飾る。粉チーズをふって雪に見立てる。"]},
+{n:"ポテトサラダのツリー盛り",g:"洋食",s:"冬",t:20,lv:"かんたん",main:["じゃがいも","ブロッコリー","にんじん"],c:"いつものポテサラをツリーの形に盛るだけ。星のにんじんが仕上げの決め手です。",xmas:1,xcat:"変わりネタ",
+ ing:[["じゃがいも","3個"],["マヨネーズ","大さじ4"],["塩","少々"],["こしょう","少々"],["ブロッコリー","1/2株"],["にんじん","少々"],["コーン","大さじ2"]],
+ steps:["じゃがいもは皮をむいて一口大に切り、やわらかくゆでて熱いうちにつぶし、マヨネーズ、塩、こしょうで和える。コーンも混ぜる。","ブロッコリーは小さめの小房に分けて塩ゆでし、水気を切る。にんじんは薄切りにしてゆで、星形に抜く（包丁で星形に切っても可）。","平皿にポテトサラダを円錐状に高く盛り、ブロッコリーを表面に差し込むように飾る。","てっぺんに星形のにんじんをのせる。"]},
+{n:"餃子の皮ミニピザのリース",g:"イタリアン",s:"冬",t:15,lv:"かんたん",main:["餃子の皮","チーズ","ウインナー"],c:"餃子の皮のミニピザを輪に並べてリースに。トースターで作れるお手軽ネタです。",xmas:1,xcat:"変わりネタ",
+ ing:[["餃子の皮","12枚"],["ケチャップ","大さじ2"],["ピザ用チーズ","50g"],["ウインナー","2本"],["ピーマン","1個"],["コーン","大さじ2"]],
+ steps:["ウインナーは輪切り、ピーマンは細切りにする。餃子の皮にケチャップを薄く塗る。","チーズ、ウインナー、ピーマン、コーンをのせる。","トースターで7〜8分、チーズが溶けて皮の縁が色づくまで焼く。","大皿に輪の形に並べ、ピーマンの細切りをリボンの形に結んで（または重ねて）飾る。"]},
+{n:"雪だるまおにぎり",g:"和食",s:"冬",t:15,lv:"かんたん",main:["ごはん","のり","にんじん"],c:"大小2つのおにぎりを重ねた雪だるま。チーズのマフラーがかわいい一品です。",xmas:1,xcat:"変わりネタ",
+ ing:[["温かいごはん","2杯分"],["塩","少々"],["焼きのり","1/2枚"],["にんじん","少々"],["黒ごま","少々"],["スライスチーズ","1枚"]],
+ steps:["ごはんに塩を混ぜ、大きめと小さめの丸おにぎりを2個ずつ作る（雪だるま2体分）。","大きいおにぎりの上に小さいおにぎりを重ねる。","のりで目と口、にんじんで三角の鼻、黒ごまでボタンをつける（顔つけは子どもの担当でも楽しい）。","スライスチーズを細長く切り、首元に巻いてマフラーにする。"]}
 
 ];
 
@@ -4724,7 +4814,7 @@ function confirmModal(msg, onOk){
 /* ===== 画面遷移 ===== */
 var currentView = "home";
 var viewStack = [];
-var SUB_VIEWS = ["fridge-add","fridge-stock","saved-list","saved-history","saved-meal","saved-nutri","story-today","story-archive","settings-line","settings-lineofficial","settings-lang","settings-plan","settings-look","settings-data"];
+var SUB_VIEWS = ["fridge-add","fridge-stock","saved-list","saved-history","saved-meal","saved-nutri","story-today","story-archive","settings-line","settings-lineofficial","settings-lang","settings-plan","settings-look","settings-data","xmas"];
 function showView(name, push){
   if(currentView === "cook" && name !== "cook" && typeof cookExit === "function") cookExit();
   if(push) viewStack.push(currentView);
@@ -6380,6 +6470,7 @@ function renderHome(){
   renderOyatsu();
   renderBento();
   renderRamenFeature();
+  renderXmasHome();
   renderTasks();
   renderCorners();
   renderChipGroups("chipBox", state.selected, "on", function(item){
@@ -6406,6 +6497,7 @@ function recipeCard(r, have){
     (r.cat ? '<span class="badge season">' + esc(r.cat) + '</span>' : '') +
     (r.bento ? '<span class="badge season">🍱お弁当</span>' : '') +
     (r.ramen ? '<span class="badge season">🍜ラーメン特集</span>' : '') +
+    (r.xmas ? '<span class="badge season">🎄クリスマス特集</span>' : '') +
     '<span class="badge season">' + esc(r.s) + '</span>' + missHtml + '</div>' +
     '<div class="meta"><span>⏱ 約' + r.t + '分</span><span>難易度：' + esc(r.lv) + '</span></div>' +
     '<div class="ing">主な食材：' + r.main.map(esc).join("・") + '</div>' +
@@ -6508,6 +6600,37 @@ function renderRamenFeature(){
     b.onclick = function(){ openDetail(r, state.fridge.slice(), "home"); };
     box.appendChild(b);
   });
+}
+/* ===== クリスマス特集（2026-12-25まで目玉表示。26日以降はホームの目玉が自動で消え、レシピは冬の通常レシピとして残る） ===== */
+var XMAS_END = new Date(2026, 11, 25, 23, 59, 59);
+function xmasActive(){ return new Date() <= XMAS_END; }
+function renderXmasFeature(){
+  var groups = [["xmasOudoBox","王道"],["xmasArrangeBox","アレンジ"],["xmasKawariBox","変わりネタ"]];
+  groups.forEach(function(g){
+    var box = document.getElementById(g[0]);
+    if(!box) return;
+    box.innerHTML = "";
+    RECIPES.filter(function(r){ return !!r.xmas && r.xcat===g[1]; }).forEach(function(r){
+      var b = document.createElement("button");
+      b.className = "ramenItem";
+      b.innerHTML = '<span class="rn">' + esc(r.n) + '</span><span class="rm">⏱ 約' + r.t + '分・' + esc(r.lv) + '</span>';
+      b.onclick = function(){ openDetail(r, state.fridge.slice(), "xmas"); };
+      box.appendChild(b);
+    });
+  });
+}
+function renderXmasHome(){
+  var active = xmasActive();
+  var banner = document.getElementById("xmasBanner");
+  if(banner) banner.hidden = !active;
+  var btn = document.getElementById("xmasBtn");
+  if(btn) btn.hidden = !active;
+  var xc = document.getElementById("xmasCount");
+  if(xc) xc.textContent = "12/25まで・" + RECIPES.filter(function(r){ return !!r.xmas; }).length + "品";
+}
+function openXmas(){
+  renderXmasFeature();
+  showView("xmas", true);
 }
 function renderCorners(){
   var sn = seasonNow();
@@ -7561,6 +7684,9 @@ function boot(){
   document.getElementById("bentoBtn").onclick = doBentoSearch;
   document.getElementById("ramenBtn").onclick = doRamenSearch;
   document.getElementById("ramenAllBtn").onclick = doRamenSearch;
+  document.getElementById("xmasBtn").onclick = openXmas;
+  document.getElementById("xmasOpenBtn").onclick = openXmas;
+  document.getElementById("xmasBack").onclick = function(){ goBack(); };
   document.getElementById("fridgeSearchBtn").onclick = doFridgeSearch;
   document.getElementById("fridgeCheckBtn").onclick = function(){ showView("fridge-stock", true); };
   document.getElementById("ingAddBtn").onclick = function(){
@@ -7819,6 +7945,9 @@ var HELP_TEXTS = {
   ramen: { title:"🍜 おうちラーメン特集について", paras:[
     "おうちで作れるラーメンの特集です。王道の醤油・味噌・塩から、トマトやカレーのアレンジまでそろっています。",
     "料理をタップすると、材料と作り方が開きます。すべて2人分で、市販の中華麺で作れます。"] },
+  xmas: { title:"🎄 クリスマス特集について", paras:[
+    "12月25日までの期間限定の特集です。王道、アレンジ、変わりネタの3つのグループに分けて、クリスマスの食卓に合う20品を集めました。",
+    "料理をタップすると、材料と作り方が開きます。分量は2人分が基本です。26日以降はホームの目玉表示が自動で消えますが、レシピは冬のレシピとして引き続き探せます。"] },
   fridge: { title:"🧊 冷蔵庫について", paras:[
     "冷蔵庫の中身を登録しておくページです。「食材を入れる」で買ってきた食材を登録し、「冷蔵庫の中身」で今ある食材を確認できます。",
     "レシピの画面で「作った」を押すと、使った分の食材が自動で減ります。登録した食材だけで作れるレシピを探すこともできます。"] },
@@ -7853,7 +7982,7 @@ var HELP_TEXTS = {
     "味付けの分量を確認したくなったら「🧂 味付け分量に戻る」で戻れます。作り終わったら「🍳 作った記録をつける」を押してください。"] }
 };
 var HELP_VIEW_CORNER = {
-  search:"search", discover:"discover", detail:"detail", cook:"cook", shop:"shop", tasks:"tasks",
+  search:"search", discover:"discover", detail:"detail", cook:"cook", shop:"shop", tasks:"tasks", xmas:"xmas",
   waza:"waza", faq:"faq",
   fridge:"fridge", "fridge-add":"fridge", "fridge-stock":"fridge",
   saved:"saved", "saved-list":"saved", "saved-history":"saved", "saved-meal":"saved", "saved-nutri":"saved",
